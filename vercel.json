@@ -1,4 +1,12 @@
 {
   "cleanUrls": true,
-  "headers": [{ "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }]
+  "buildCommand": "printf '{\"v\":\"%s\"}' \"${VERCEL_GIT_COMMIT_SHA:-dev}\" > version.json",
+  "outputDirectory": ".",
+  "installCommand": "",
+  "framework": null,
+  "headers": [
+    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/version.json", "headers": [{ "key": "Cache-Control", "value": "no-store" }] },
+    { "source": "/(.*)\\.(js|css|html)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+  ]
 }

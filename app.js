@@ -315,4 +315,29 @@ window.visualViewport?.addEventListener('resize', fitViewport);
 document.addEventListener('visibilitychange', () => setTimeout(fitViewport, 100));
 
 applyState();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+/* ---------- automatisk opdatering ----------
+   Vercel skriver commit-id i version.json ved hvert deploy. Ved opstart og hver gang
+   appen kommer i forgrunden tjekkes den; er der en ny version, genindlæses siden. */
+let appVersion = null;
+async function checkUpdate() {
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const { v } = await r.json();
+    if (appVersion === null) { appVersion = v; return; }
+    if (v !== appVersion) {
+      const regs = await navigator.serviceWorker?.getRegistrations?.() || [];
+      await Promise.all(regs.map((g) => g.update().catch(() => {})));
+      if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
+      location.reload();
+    }
+  } catch (e) {}
+}
+checkUpdate();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
+addEventListener('pageshow', checkUpdate);
+setInterval(checkUpdate, 5 * 60 * 1000);
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+}

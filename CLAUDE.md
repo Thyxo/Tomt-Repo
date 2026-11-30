@@ -8,7 +8,7 @@ Basis og fælles regler: https://github.com/Thyxo/Thyxo (guides/webapps.md).
 
 ## Byg og udgiv
 
-- Statisk, ingen build. Lokalt: `python3 -m http.server 8000`. Push til `main` udgiver på Vercel. **Bump cache-navnet i `sw.js` ved ændringer.**
+- Statisk, ingen build. Lokalt: `python3 -m http.server 8000`. Push til `main` udgiver på Vercel. **Bump cache-navnet i `sw.js` ved ændringer.** Vercel skriver `version.json` (commit-sha) i build; appen genindlæser selv, når den ændrer sig (ved opstart, forgrund og hvert 5. min).
 
 ## Arkitektur
 
