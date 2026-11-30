@@ -1,5 +1,5 @@
 // Network-first med cache som offline-fallback. Bump CACHE ved ændringer.
-const CACHE = 'vaegtloes-v5';
+const CACHE = 'vaegtloes-v6';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())

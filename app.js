@@ -71,7 +71,8 @@ function onMotion(e) {
     const [x, y] = toScreen(a.x, a.y);
     motion.ax = x; motion.ay = y;
     const mag = Math.hypot(a.x, a.y, a.z || 0);
-    if (mag > 22 && running) shake(mag / 22);
+    // Hårdt ryst: alle ikoner flyver hjem og står fast igen.
+    if (mag > 25 && running && !frozen && performance.now() - releasedAt > 1500) freeze();
   }
 }
 
@@ -139,10 +140,10 @@ function build() {
     world.add({ x, y, hx: x, hy: y, r, w, h, sprite: p.canvas });
   }
   $('#intro').classList.add('hidden');
-  toast(res.pieces.length ? `${res.pieces.length} ikoner fundet. Tryk på skærmen, og vip telefonen!` : 'Fandt ingen ikoner. Prøv en højere farvetolerance.');
+  if (!res.pieces.length) toast('Fandt ingen ikoner. Prøv en højere farvetolerance.');
   // Kort pause med ikonerne på plads, så slipper tyngdekraften.
-  world.home = true;
-  setTimeout(() => { world.home = false; if (state.mode === 'zero') shake(0.25); }, 900);
+  // Ikonerne står fast, indtil man trykker på et af dem.
+  world.home = true; frozen = true;
   if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); }
   updateDiag();
 }
@@ -178,11 +179,24 @@ function demo() {
   img.src = c.toDataURL();
 }
 
+/* ---------- fast / løs ---------- */
+let frozen = true, releasedAt = 0;
+function unfreeze() {
+  if (!motion.on) enableMotion();   // kaldes fra et tryk, så iOS tillader det
+  frozen = false; world.home = false; releasedAt = performance.now();
+  if (state.mode === 'zero') shake(0.25);
+}
+function freeze() {
+  frozen = true; world.home = true;
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+
 /* ---------- træk og kast ---------- */
 const drag = { b: null, id: null, px: 0, py: 0, vx: 0, vy: 0, t: 0 };
 canvas.addEventListener('pointerdown', (e) => {
   const b = world.pick(e.clientX, e.clientY);
   if (!b) return;
+  if (frozen) { unfreeze(); return; }
   canvas.setPointerCapture(e.pointerId);
   world.bodies.splice(world.bodies.indexOf(b), 1); world.bodies.push(b); // øverst
   Object.assign(drag, { b, id: e.pointerId, px: e.clientX, py: e.clientY, vx: 0, vy: 0, t: performance.now() });
@@ -266,13 +280,12 @@ bind('#r-grav', 'grav'); bind('#r-bounce', 'bounce'); bind('#r-drag', 'drag'); b
 bind('#r-tol', 'tol', true); bind('#c-merge', 'merge', true); bind('#c-invert', 'invert');
 $('#c-zone').onchange = (e) => $('#zone').classList.toggle('visible', e.target.checked);
 $('#m-motion').onclick = enableMotion;
-$('#m-reset').onclick = () => { world.home = true; setTimeout(() => world.home = false, 2500); menuOpenedAt = 0; closeMenu(); };
+$('#m-reset').onclick = () => { freeze(); menuOpenedAt = 0; closeMenu(); };
 $('#m-new').onclick = () => $('#file').click();
 
 $('#file').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) { menuOpenedAt = 0; closeMenu(); loadImageFile(f); } e.target.value = ''; });
 $('#demo').addEventListener('click', () => { enableMotion(); loadDefault(); });
 // Tilladelse til bevægelse beder vi om ved første tryk på scenen (ikke i filvælgeren, det afbryder den på iOS).
-canvas.addEventListener('pointerup', () => { if (!motion.on) enableMotion(); });
 
 function loadDefault() {
   const img = new Image();

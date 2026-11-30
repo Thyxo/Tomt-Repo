@@ -20,9 +20,13 @@ Basis og fælles regler: https://github.com/Thyxo/Thyxo (guides/webapps.md).
 
 - Menu: 5 tryk øverst til højre inden for 2,5 sek. "Vis zone (øvelse)" viser hjørnet.
 
+## Forløb
+
+- Efter indlæsning står ikonerne fast (`frozen`, `world.home`). Tryk på et ikon → `unfreeze()` (beder også om bevægelse). Hårdt ryst (>25 m/s², 1,5 s efter start) → `freeze()`. Ingen tekst om at trykke.
+
 ## Nemme at ødelægge
 
-- `DeviceMotionEvent.requestPermission()` skal kaldes fra et tryk (første tryk på scenen, eksempel-knap, menuknap). **Aldrig i filvælgerens click**: på iOS afbryder dialogen filvælgeren.
+- `DeviceMotionEvent.requestPermission()` skal kaldes fra et tryk (tryk på et ikon i `unfreeze()`, eksempel-knap, menuknap). **Aldrig i filvælgerens click**: på iOS afbryder dialogen filvælgeren.
 - Udskæringen må ikke dilatere meget: tætte ikoner + badges smelter ellers sammen til én klump. Testbillede: `default.png`.
 - Fortegn på akserne varierer mellem browsere: "Vend retning" i menuen.
 - `touch-action: none` kun på `#stage`, aldrig på html/body (menuen skal kunne scrolle).
