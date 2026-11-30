@@ -129,7 +129,10 @@
           continue;
         }
         const owner = (x, y) => r.label[(((y - ry) / cell) | 0) * r.cw + (((x - rx) / cell) | 0)] === b.id || b.ids.includes(r.label[(((y - ry) / cell) | 0) * r.cw + (((x - rx) / cell) | 0)]);
-        if (pieces.some((q) => Math.abs(q.x - b.x) < cell && Math.abs(q.y - b.y) < cell && Math.abs(q.w - w) < cell * 2)) continue;
+        if (pieces.some((q) => {
+          const ix = Math.min(q.x + q.w, b.x2) - Math.max(q.x, b.x), iy = Math.min(q.y + q.h, b.y2) - Math.max(q.y, b.y);
+          return ix > 0 && iy > 0 && ix * iy > 0.5 * Math.min(q.w * q.h, w * h);
+        })) continue;
         pieces.push({ x: b.x, y: b.y, w, h, canvas: cut(d, W, b, bgc, tol, owner) });
       }
       if (wide.length) {
@@ -139,7 +142,9 @@
         run(x + pad, y + pad, x2 - x - pad * 2, y2 - y - pad * 2, inner, 1);
       }
     }
-    run(0, 0, W, H, bg, 0);
+    // Statuslinjen (klokke, net, batteri) springes over: den hører til telefonen, ikke hjemmeskærmen.
+    const top = opts.skipStatus === false ? 0 : Math.round(Math.min(H * 0.06, W * 0.14));
+    run(0, top, W, H - top, bg, 0);
     return { bg, pieces };
   }
 

@@ -2,7 +2,7 @@
 
 const MENU_OPEN = { method: 'taps', taps: 5, tapWindowMs: 2500 };
 const KEY = 'vaegtloes:v1';
-const DEFAULTS = { mode: 'tilt', grav: 1, bounce: 0.55, drag: 0.01, tol: 40, merge: true, invert: false };
+const DEFAULTS = { mode: 'tilt', grav: 1, bounce: 0.55, drag: 0.01, spin: 0.15, tol: 40, merge: true, invert: false };
 
 const $ = (s) => document.querySelector(s);
 const canvas = $('#stage');
@@ -79,13 +79,13 @@ function shake(power = 1) {
   for (const b of world.bodies) {
     b.vx += (Math.random() - 0.5) * 1400 * power;
     b.vy += (Math.random() - 0.5) * 1400 * power;
-    b.va += (Math.random() - 0.5) * 12;
+    b.va += (Math.random() - 0.5) * 12 * state.spin;
   }
 }
 
 function applyGravity() {
   const k = 260 * state.grav;   // px/s² pr. m/s²
-  world.bounce = state.bounce; world.drag = state.drag;
+  world.bounce = state.bounce; world.drag = state.drag; world.spin = state.spin;
   const live = motion.on && performance.now() - motion.last < 1000;
   if (state.mode === 'zero') { world.gx = 0; world.gy = 0; }
   else if (state.mode === 'down' || !live) { world.gx = 0; world.gy = 9.8 * k; }
@@ -254,7 +254,7 @@ $('.scrim').onclick = closeMenu;
 
 function applyState() {
   document.querySelectorAll('#seg-mode button').forEach((b) => b.classList.toggle('on', b.dataset.v === state.mode));
-  $('#r-grav').value = state.grav; $('#r-bounce').value = state.bounce; $('#r-drag').value = state.drag;
+  $('#r-grav').value = state.grav; $('#r-bounce').value = state.bounce; $('#r-drag').value = state.drag; $('#r-spin').value = state.spin;
   $('#r-tol').value = state.tol; $('#c-merge').checked = state.merge; $('#c-invert').checked = state.invert;
 }
 document.querySelectorAll('#seg-mode button').forEach((b) => b.onclick = () => { state.mode = b.dataset.v; saveState(); applyState(); if (state.mode === 'zero') shake(0.3); });
@@ -262,7 +262,7 @@ const bind = (sel, key, rebuild) => $(sel).addEventListener('change', (e) => {
   state[key] = e.target.type === 'checkbox' ? e.target.checked : parseFloat(e.target.value);
   saveState(); if (rebuild) build();
 });
-bind('#r-grav', 'grav'); bind('#r-bounce', 'bounce'); bind('#r-drag', 'drag');
+bind('#r-grav', 'grav'); bind('#r-bounce', 'bounce'); bind('#r-drag', 'drag'); bind('#r-spin', 'spin');
 bind('#r-tol', 'tol', true); bind('#c-merge', 'merge', true); bind('#c-invert', 'invert');
 $('#c-zone').onchange = (e) => $('#zone').classList.toggle('visible', e.target.checked);
 $('#m-motion').onclick = enableMotion;

@@ -22,8 +22,8 @@ h1 { margin: 14px 0 4px; font-size: 32px; }
 .btn.primary { background: var(--blue); }
 .hint { font-size: 13px; color: #8e8e93 !important; margin-top: 6px !important; }
 
-.toast { position: fixed; left: 50%; top: calc(14px + var(--safe-top)); transform: translate(-50%, -150%); background: #1c1c1ef0; padding: 10px 16px; border-radius: 20px; font-size: 14px; transition: transform .3s; pointer-events: none; max-width: 90vw; text-align: center; z-index: 30; }
-.toast.show { transform: translate(-50%, 0); }
+.toast { position: fixed; left: 50%; top: calc(14px + var(--safe-top)); transform: translate(-50%, -12px); opacity: 0; visibility: hidden; background: #1c1c1ef0; padding: 10px 16px; border-radius: 20px; font-size: 14px; transition: transform .3s, opacity .3s, visibility .3s; pointer-events: none; max-width: 90vw; text-align: center; z-index: 30; }
+.toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
 
 .menu-zone { position: fixed; top: 0; right: 0; width: calc(90px + var(--safe-right)); height: calc(90px + var(--safe-top)); z-index: 10; }
 .menu-zone.visible { background: #ff3b3044; outline: 1px dashed #ff3b30; }

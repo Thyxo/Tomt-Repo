@@ -12,8 +12,8 @@ Basis og fælles regler: https://github.com/Thyxo/Thyxo (guides/webapps.md).
 
 ## Arkitektur
 
-- `segment.js`: dominerende farve → maske på et celle-grid → dilatation → sammenhængende klumper → ét canvas pr. ikon med blød alfa. Brede flader (docken) skæres igen med deres egen farve.
-- `physics.js`: cirkler med rotation, vægge, kollisioner, "home"-fjeder der lægger ikonerne tilbage.
+- `segment.js`: statuslinjen (øverste 6 %) springes over. Dominerende farve → maske på et celle-grid → dilatation → sammenhængende klumper → ét canvas pr. ikon med blød alfa. Brede flader (docken) skæres igen med deres egen farve.
+- `physics.js`: cirkler med dæmpet rotation (`spin`-faktor + blid opretning), vægge, kollisioner, "home"-fjeder der lægger ikonerne tilbage.
 - `app.js`: indlæsning, demo, devicemotion → tyngde + inerti + rystelse, træk/kast, hemmelig menu, viewport-fix.
 
 ## Hemmelig styring
