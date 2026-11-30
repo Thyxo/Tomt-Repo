@@ -93,26 +93,50 @@
   function segment(imageData, opts) {
     const { data: d, width: W, height: H } = imageData;
     const tol = opts.tol || 40;
-    const cell = Math.max(2, Math.round(W / 180));
-    const grow = Math.max(1, Math.round((opts.merge ? W * 0.022 : W * 0.009) / cell));
+    const cell = Math.max(2, Math.round(W / 300));
+    // Lille udvidelse: binder bogstaver sammen, men ikke tætte ikoner.
+    const grow = Math.max(1, Math.round(W * 0.004 / cell));
     const bg = dominantColor(d, W, 0, 0, W, H);
     const minArea = (W * 0.012) ** 2;
     const pieces = [];
 
     function run(rx, ry, rw, rh, bgc, depth) {
       const r = blobs(d, W, rx, ry, rw, rh, bgc, tol, cell, grow);
+      r.list.forEach((b) => { b.ids = [b.id]; });
+      // Saml tekst under ikoner: en lav klump lige under en anden, vandret centreret.
+      if (opts.merge) {
+        const sorted = r.list.slice().sort((a, b) => (b.x2 - b.x) * (b.y2 - b.y) - (a.x2 - a.x) * (a.y2 - a.y));
+        for (const lab of r.list.slice()) {
+          const cx = (lab.x + lab.x2) / 2, lh = lab.y2 - lab.y;
+          const host = sorted.find((a) => a !== lab && !a.dead && a.ids.length === 1 && cx > a.x && cx < a.x2 &&
+            lab.y >= a.y2 - cell && lab.y - a.y2 < W * 0.04 && lh < (a.y2 - a.y) * 0.35 && (lab.x2 - lab.x) > lh * 1.5);
+          if (!host) continue;
+          host.ids.push(lab.id); lab.dead = true;
+          host.x = Math.min(host.x, lab.x); host.x2 = Math.max(host.x2, lab.x2); host.y2 = Math.max(host.y2, lab.y2);
+        }
+      }
+      const wide = [];
       for (const b of r.list) {
+        if (b.dead) continue;
         const w = b.x2 - b.x, h = b.y2 - b.y;
         if (w * h < minArea) continue;
+        // Rester af dockens kant: små stykker langs regionens rand.
+        if (depth === 1 && w * h < (W * 0.06) ** 2 && (b.x - rx < cell * 4 || b.y - ry < cell * 4 || rx + rw - b.x2 < cell * 4 || ry + rh - b.y2 < cell * 4)) continue;
         // Store flader (fx docken) skæres igen med deres egen farve som baggrund.
         if (depth === 0 && w > W * 0.6 && h < H * 0.4) {
-          const inner = dominantColor(d, W, b.x, b.y, b.x2, b.y2);
-          const pad = cell * 2;
-          run(b.x + pad, b.y + pad, w - pad * 2, h - pad * 2, inner, 1);
+          // Samles og skæres igen samlet nedenfor (kanten kan være delt i flere stykker).
+          wide.push(b);
           continue;
         }
-        const owner = (x, y) => r.label[(((y - ry) / cell) | 0) * r.cw + (((x - rx) / cell) | 0)] === b.id;
+        const owner = (x, y) => r.label[(((y - ry) / cell) | 0) * r.cw + (((x - rx) / cell) | 0)] === b.id || b.ids.includes(r.label[(((y - ry) / cell) | 0) * r.cw + (((x - rx) / cell) | 0)]);
+        if (pieces.some((q) => Math.abs(q.x - b.x) < cell && Math.abs(q.y - b.y) < cell && Math.abs(q.w - w) < cell * 2)) continue;
         pieces.push({ x: b.x, y: b.y, w, h, canvas: cut(d, W, b, bgc, tol, owner) });
+      }
+      if (wide.length) {
+        const x = Math.min(...wide.map((b) => b.x)), y = Math.min(...wide.map((b) => b.y));
+        const x2 = Math.max(...wide.map((b) => b.x2)), y2 = Math.max(...wide.map((b) => b.y2));
+        const inner = dominantColor(d, W, x, y, x2, y2), pad = cell * 3;
+        run(x + pad, y + pad, x2 - x - pad * 2, y2 - y - pad * 2, inner, 1);
       }
     }
     run(0, 0, W, H, bg, 0);

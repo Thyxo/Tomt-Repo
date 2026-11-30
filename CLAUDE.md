@@ -22,6 +22,7 @@ Basis og fælles regler: https://github.com/Thyxo/Thyxo (guides/webapps.md).
 
 ## Nemme at ødelægge
 
-- `DeviceMotionEvent.requestPermission()` skal kaldes fra et tryk (filvalg, demo, menuknap).
+- `DeviceMotionEvent.requestPermission()` skal kaldes fra et tryk (første tryk på scenen, eksempel-knap, menuknap). **Aldrig i filvælgerens click**: på iOS afbryder dialogen filvælgeren.
+- Udskæringen må ikke dilatere meget: tætte ikoner + badges smelter ellers sammen til én klump. Testbillede: `default.png`.
 - Fortegn på akserne varierer mellem browsere: "Vend retning" i menuen.
 - `touch-action: none` kun på `#stage`, aldrig på html/body (menuen skal kunne scrolle).

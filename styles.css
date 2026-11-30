@@ -50,3 +50,4 @@ h1 { margin: 14px 0 4px; font-size: 32px; }
 .seg button { flex: 1; border: 0; background: none; color: #fff; padding: 7px 0; border-radius: 7px; font: 500 14px -apple-system, system-ui, sans-serif; }
 .seg button.on { background: #636366; }
 .diag { color: #8e8e93; font-size: 12px; text-align: center; word-break: break-word; }
+.file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }

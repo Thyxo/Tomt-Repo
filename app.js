@@ -97,11 +97,16 @@ function applyGravity() {
 
 /* ---------- indlæs screenshot ---------- */
 function loadImageFile(file) {
-  const url = URL.createObjectURL(file);
-  const img = new Image();
-  img.onload = () => { useImage(img); URL.revokeObjectURL(url); };
-  img.onerror = () => toast('Kunne ikke læse billedet');
-  img.src = url;
+  toast('Skærer ikonerne ud …', 4000);
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => setTimeout(() => { try { useImage(img); } catch (e) { toast('Fejl: ' + e.message, 5000); } }, 30);
+    img.onerror = () => toast('Kunne ikke læse billedet (prøv PNG/JPG)', 4000);
+    img.src = reader.result;
+  };
+  reader.onerror = () => toast('Kunne ikke læse filen', 4000);
+  reader.readAsDataURL(file);
 }
 
 function useImage(img) {
@@ -134,7 +139,7 @@ function build() {
     world.add({ x, y, hx: x, hy: y, r, w, h, sprite: p.canvas });
   }
   $('#intro').classList.add('hidden');
-  toast(res.pieces.length ? `${res.pieces.length} ikoner fundet. Vip telefonen!` : 'Fandt ingen ikoner. Prøv en højere farvetolerance.');
+  toast(res.pieces.length ? `${res.pieces.length} ikoner fundet. Tryk på skærmen, og vip telefonen!` : 'Fandt ingen ikoner. Prøv en højere farvetolerance.');
   // Kort pause med ikonerne på plads, så slipper tyngdekraften.
   world.home = true;
   setTimeout(() => { world.home = false; if (state.mode === 'zero') shake(0.25); }, 900);
@@ -264,9 +269,17 @@ $('#m-motion').onclick = enableMotion;
 $('#m-reset').onclick = () => { world.home = true; setTimeout(() => world.home = false, 2500); menuOpenedAt = 0; closeMenu(); };
 $('#m-new').onclick = () => $('#file').click();
 
-$('#file').addEventListener('click', enableMotion);
 $('#file').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) { menuOpenedAt = 0; closeMenu(); loadImageFile(f); } e.target.value = ''; });
-$('#demo').addEventListener('click', () => { enableMotion(); demo(); });
+$('#demo').addEventListener('click', () => { enableMotion(); loadDefault(); });
+// Tilladelse til bevægelse beder vi om ved første tryk på scenen (ikke i filvælgeren, det afbryder den på iOS).
+canvas.addEventListener('pointerup', () => { if (!motion.on) enableMotion(); });
+
+function loadDefault() {
+  const img = new Image();
+  img.onload = () => useImage(img);
+  img.onerror = demo;
+  img.src = 'default.png';
+}
 
 function updateDiag() {
   const st = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
